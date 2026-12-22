@@ -1056,34 +1056,6 @@ responses:
 		},
 		{
 			Method:  "GET",
-			Pattern: "/v1/assets/{sac}/bond",
-			Handle:  (*Server).assetBond,
-			Doc: `
-summary: Get known reporter bonds behind an asset's reserve reports
-description: >
-  Lists indexed reporter stakes for reporters who have posted on this asset at
-  min_tier or stronger. Bond values are in stroops. total_known_bond_stroops
-  excludes reporters whose stake is unknown; their count is reported separately.
-  This is tracked stake, not a per-asset minimum requirement: the reporter
-  registry's minimum stake setting is global.
-operationId: getAssetBond
-parameters:
-  - $ref: '#/components/parameters/SAC'
-  - $ref: '#/components/parameters/MinTier'
-responses:
-  '200':
-    description: Known reporter bonds associated with the asset
-    content:
-      application/json:
-        schema:
-          $ref: '#/components/schemas/AssetBond'
-  '400':
-    $ref: '#/components/responses/InvalidRequest'
-  '404':
-    $ref: '#/components/responses/AssetNotFound'`,
-		},
-		{
-			Method:  "GET",
 			Pattern: "/v1/assets/{sac}/vault",
 			Handle:  (*Server).getAssetVault,
 			Doc: `
@@ -1692,43 +1664,6 @@ responses:
       text/event-stream:
         schema:
           type: string
-  '503':
-    description: Streaming is not configured, or the subscriber cap is reached
-    content:
-      application/json:
-        schema:
-          $ref: '#/components/schemas/ErrorResponse'`,
-		},
-		{
-			Method:  "GET",
-			Pattern: "/v1/assets/{sac}/stream",
-			Handle:  (*Server).assetEvents,
-			Doc: `
-summary: Stream ingested contract events for an asset
-operationId: streamAssetEvents
-description: |
-  Emits asset_listed, supply_posted and reserve_posted frames for this asset
-  as they commit during ingestion. Frames use the same event payloads as
-  GET /v1/events and support Last-Event-ID replay.
-parameters:
-  - $ref: '#/components/parameters/SAC'
-  - name: Last-Event-ID
-    in: header
-    required: false
-    description: Event id to resume after; the last id the client received.
-    schema:
-      type: string
-responses:
-  '200':
-    description: Server-sent event stream containing this asset's events
-    content:
-      text/event-stream:
-        schema:
-          type: string
-  '400':
-    $ref: '#/components/responses/InvalidRequest'
-  '404':
-    $ref: '#/components/responses/AssetNotFound'
   '503':
     description: Streaming is not configured, or the subscriber cap is reached
     content:
